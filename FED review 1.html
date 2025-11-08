@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-container {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-overlay {
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .sidebar-link.active {
+            background-color: rgb(37 99 235 / var(--tw-bg-opacity)); /* blue-600 */
+            color: white;
+        }
+        .sidebar-link.active:hover {
+            background-color: rgb(29 78 216 / var(--tw-bg-opacity)); /* blue-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <div id="app" class="min-h-screen flex flex-col items-center justify-center bg-cover bg-center bg-fixed" style="background-image: url('https://placehold.co/1920x1080/000000/FFFFFF?text=Educational+Analytics');">
+
+        <section id="auth-section" class="w-full max-w-md p-4 md:p-0">
+            <div id="login-container" class="form-container bg-white/70 dark:bg-gray-800/70 p-8 rounded-2xl shadow-2xl space-y-6 fade-in">
+                <div class="text-center">
+                    <i class="fas fa-chart-bar text-4xl text-blue-500"></i>
+                    <h1 class="text-3xl font-bold mt-2">Welcome Back!</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Sign in to view your analytics dashboard.</p>
+                </div>
+
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+                        <input type="email" id="login-email" placeholder="you@example.com" required class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                     <div>
+                        <label for="login-role" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Role</label>
+                        <select id="login-role" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="student">Student</option>
+                            <option value="admin">Admin (Teacher)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-transform transform hover:scale-105">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Log In
+                    </button>
+                </form>
+
+                <p class="text-center text-sm">
+                    Don't have an account? 
+                    <button id="show-register" class="font-semibold text-blue-600 hover:underline">Register here</button>
+                </p>
+            </div>
+
+            <div id="register-container" class="form-container bg-white/70 dark:bg-gray-800/70 p-8 rounded-2xl shadow-2xl space-y-6 hidden fade-in">
+                <div class="text-center">
+                    <i class="fas fa-user-plus text-4xl text-blue-500"></i>
+                    <h1 class="text-3xl font-bold mt-2">Create Account</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Join our platform to track your success.</p>
+                </div>
+
+                <form id="register-form" class="space-y-4">
+                    <div>
+                        <label for="register-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
+                        <input type="text" id="register-name" placeholder="John Doe" required class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="register-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+                        <input type="email" id="register-email" placeholder="you@example.com" required class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="register-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+                        <input type="password" id="register-password" placeholder="••••••••" required class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="register-role" class="block text-sm font-medium text-gray-700 dark:text-gray-300">I am a...</label>
+                        <select id="register-role" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="student">Student</option>
+                            <option value="admin">Admin (Teacher)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-transform transform hover:scale-105">
+                        <i class="fas fa-check-circle mr-2"></i> Register
+                    </button>
+                </form>
+
+                <p class="text-center text-sm">
+                    Already have an account? 
+                    <button id="show-login" class="font-semibold text-blue-600 hover:underline">Login here</button>
+                </p>
+            </div>
+        </section>
+
+        <main id="main-content" class="hidden w-full h-screen">
+            <div id="admin-dashboard" class="hidden w-full h-full">
+                </div>
+
+            <div id="student-dashboard" class="hidden w-full h-full">
+                </div>
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- MOCK DATA (NOW MUTABLE) ---
+            let mockStudentData = [
+                { id: 'S001', name: 'Alex Doe', grade: 'A-', attendance: '95%', gpa: '3.8', email: 'alex.doe@school.edu', major: 'Computer Science', gradeLevel: '10th' },
+                { id: 'S002', name: 'Jane Smith', grade: 'B+', attendance: '92%', gpa: '3.5' },
+                { id: 'S003', name: 'Peter Jones', grade: 'C', attendance: '85%', gpa: '2.5' },
+                { id: 'S004', name: 'Mary Johnson', grade: 'A', attendance: '98%', gpa: '4.0' },
+            ];
+            
+            // Course data is kept as it's used by the student dashboard
+            let mockCourseData = [
+                { id: 'MATH101', name: 'Mathematics', teacher: 'Mr. Armstrong', grade: 'A', students: 30, average: '88%', nextAssignment: 'Algebra Exam' },
+                { id: 'SCI202', name: 'Science', teacher: 'Ms. Curie', grade: 'B+', students: 28, average: '82%', nextAssignment: 'Chemistry Lab Report' },
+                { id: 'HIST301', name: 'History', teacher: 'Mr. Washington', grade: 'A-', students: 32, average: '90%', nextAssignment: 'World War II Essay' },
+                { id: 'ENG101', name: 'English', teacher: 'Ms. Austen', grade: 'B', students: 25, average: '78%', nextAssignment: 'Poetry Analysis' },
+            ];
+            
+            // Current User (Mocked as Alex Doe for Student Portal)
+            const currentStudent = mockStudentData[0]; 
+
+            // Re-usable elements and forms
+            const loginContainer = document.getElementById('login-container');
+            const registerContainer = document.getElementById('register-container');
+            const showRegisterBtn = document.getElementById('show-register');
+            const showLoginBtn = document.getElementById('show-login');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const authSection = document.getElementById('auth-section');
+            const mainContent = document.getElementById('main-content');
+            const adminDashboard = document.getElementById('admin-dashboard');
+            const studentDashboard = document.getElementById('student-dashboard');
+            const appContainer = document.getElementById('app');
+
+            // --- Utility Functions ---
+
+            function generateStudentId() {
+                const lastIdNumber = mockStudentData.length;
+                return 'S' + String(lastIdNumber + 1).padStart(3, '0');
+            }
+            
+            function logout() {
+                window.location.reload();
+            }
+
+            // Function to re-render the student table
+            function renderStudentTable(containerId = 'student-table-body') {
+                const studentTableBody = document.getElementById(containerId);
+                if (!studentTableBody) return;
+
+                studentTableBody.innerHTML = mockStudentData.map(student => `
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <td class="p-4">${student.id}</td>
+                        <td class="p-4 font-semibold">${student.name}</td>
+                        <td class="p-4">${student.grade}</td>
+                        <td class="p-4">${student.attendance}</td>
+                        <td class="p-4">${student.gpa}</td>
+                        <td class="p-4"><button class="text-blue-500 hover:underline">Edit</button></td>
+                    </tr>
+                `).join('');
+                
+                // Update the total students count in the stats card
+                const totalStudentsElement = document.querySelector('#admin-dashboard .grid > div:first-child p:last-child');
+                if (totalStudentsElement) {
+                    totalStudentsElement.textContent = mockStudentData.length;
+                }
+            }
+
+            // Function to re-render the courses list (Admin overview - still shows total)
+            function renderCourseList(containerId = 'overview-courses-list') {
+                const adminCoursesList = document.getElementById(containerId);
+                if (!adminCoursesList) return;
+
+                adminCoursesList.innerHTML = mockCourseData.map(course => `
+                    <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg flex justify-between items-center transition duration-200 hover:shadow-md">
+                        <div>
+                            <p class="font-semibold">${course.name}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">${course.teacher}</p>
+                        </div>
+                        <div class="text-right">
+                             <span class="font-bold text-blue-500">${course.id}</span>
+                             <p class="text-sm text-gray-500 dark:text-gray-400">${course.students} students</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // --- Admin Dashboard View Handler ---
+            function displayAdminView(view) {
+                const dashboardContent = document.getElementById('admin-dashboard-content');
+                const adminHeaderTitle = document.getElementById('admin-header-title');
+                const sidebarLinks = document.querySelectorAll('.sidebar-link');
+                
+                if (!dashboardContent || !adminHeaderTitle) return;
+
+                // Reset active links
+                sidebarLinks.forEach(link => link.classList.remove('active', 'bg-blue-600', 'text-white'));
+
+                // Handle the new view
+                switch(view) {
+                    case 'dashboard':
+                        adminHeaderTitle.textContent = "Admin Dashboard";
+                        document.getElementById('nav-dashboard').classList.add('active');
+                        dashboardContent.innerHTML = getDashboardOverviewHTML();
+                        renderStudentTable('overview-student-table-body');
+                        renderCourseList('overview-courses-list');
+                        break;
+                    case 'students':
+                        adminHeaderTitle.textContent = "Student Management";
+                        document.getElementById('nav-students').classList.add('active');
+                        dashboardContent.innerHTML = getStudentManagementHTML();
+                        renderStudentTable();
+                        document.getElementById('add-student-btn').addEventListener('click', toggleAddStudentModal);
+                        document.getElementById('close-modal-btn').addEventListener('click', toggleAddStudentModal);
+                        document.getElementById('addStudentModal').querySelector('.modal-overlay').addEventListener('click', toggleAddStudentModal);
+                        document.getElementById('add-student-form').addEventListener('submit', handleAddStudent);
+                        break;
+                }
+            }
+
+            // --- Student Dashboard View Handler ---
+            function displayStudentView(view) {
+                const dashboardContent = document.getElementById('student-dashboard-content');
+                const headerTitle = document.getElementById('student-header-title');
+                const sidebarLinks = document.querySelectorAll('.sidebar-link-student');
+
+                if (!dashboardContent || !headerTitle) return;
+
+                // Reset active links
+                sidebarLinks.forEach(link => link.classList.remove('active', 'bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300'));
+                sidebarLinks.forEach(link => link.classList.add('text-gray-600', 'dark:text-gray-400', 'hover:bg-gray-200', 'dark:hover:bg-gray-700'));
+                
+                // Add active class to the current link
+                const activeLink = document.querySelector(`.sidebar-link-student[data-view="${view}"]`);
+                if (activeLink) {
+                     activeLink.classList.add('active', 'bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300', 'font-semibold');
+                     activeLink.classList.remove('text-gray-600', 'dark:text-gray-400', 'hover:bg-gray-200', 'dark:hover:bg-gray-700');
+                }
+
+                // Handle the new view
+                switch(view) {
+                    case 'dashboard':
+                        headerTitle.textContent = `Welcome, ${currentStudent.name}!`;
+                        dashboardContent.innerHTML = getStudentDashboardHTML();
+                        break;
+                    case 'courses':
+                        headerTitle.textContent = "Registered Courses";
+                        dashboardContent.innerHTML = getStudentCoursesHTML();
+                        // Populate list inside the dynamically loaded HTML
+                        const coursesList = document.getElementById('courses-list-content');
+                        if (coursesList) {
+                            coursesList.innerHTML = mockCourseData.map(course => `
+                                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-md flex justify-between items-center transition duration-200 hover:ring-2 ring-blue-500">
+                                    <div>
+                                        <p class="font-semibold text-lg">${course.name} <span class="text-sm text-gray-500 dark:text-gray-400">(${course.id})</span></p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Taught by: ${course.teacher}</p>
+                                        <p class="text-xs text-yellow-500 mt-1">Next: ${course.nextAssignment}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-bold text-2xl text-blue-500">${course.grade}</p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">Your Grade</p>
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                        break;
+                    case 'profile':
+                        headerTitle.textContent = "My Profile";
+                        dashboardContent.innerHTML = getStudentProfileHTML(currentStudent);
+                        break;
+                }
+            }
+
+
+            // --- HTML TEMPLATES ---
+            function getDashboardOverviewHTML() {
+                 return `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center">
+                            <div class="bg-blue-500/20 text-blue-500 p-4 rounded-full"><i class="fas fa-users text-2xl"></i></div>
+                            <div class="ml-4"><p class="text-gray-500 dark:text-gray-400">Total Students</p><p class="text-3xl font-bold">${mockStudentData.length}</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center">
+                            <div class="bg-purple-500/20 text-purple-500 p-4 rounded-full"><i class="fas fa-book-open text-2xl"></i></div>
+                            <div class="ml-4"><p class="text-gray-500 dark:text-gray-400">Total Courses</p><p class="text-3xl font-bold">${mockCourseData.length}</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center">
+                            <div class="bg-green-500/20 text-green-500 p-4 rounded-full"><i class="fas fa-graduation-cap text-2xl"></i></div>
+                            <div class="ml-4"><p class="text-gray-500 dark:text-gray-400">Class Average</p><p class="text-3xl font-bold">B+</p></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Top Students (Quick View)</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="bg-gray-100 dark:bg-gray-700">
+                                        <th class="p-4 rounded-l-lg">ID</th><th class="p-4">Name</th><th class="p-4">Grade</th><th class="p-4 rounded-r-lg">GPA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overview-student-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-xl font-semibold mb-4"><i class="fas fa-book-open mr-2 text-purple-400"></i>Active Courses</h2>
+                        <div id="overview-courses-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        </div>
+                    </div>
+                `;
+            }
+            
+            function getStudentManagementHTML() {
+                 return `
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">All Registered Students</h2>
+                            <button id="add-student-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg flex items-center"><i class="fas fa-plus mr-2"></i>Add Student</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="bg-gray-100 dark:bg-gray-700">
+                                        <th class="p-4 rounded-l-lg">Student ID</th><th class="p-4">Name</th><th class="p-4">Overall Grade</th><th class="p-4">Attendance</th><th class="p-4">GPA</th><th class="p-4 rounded-r-lg">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="addStudentModal" class="fixed inset-0 z-50 items-center justify-center hidden">
+                        <div class="modal-overlay fixed inset-0"></div>
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 w-full max-w-lg z-10 fade-in">
+                            <h2 class="text-2xl font-bold mb-6">Add New Student</h2>
+                            <form id="add-student-form" class="space-y-4">
+                                <div>
+                                    <label for="new-student-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
+                                    <input type="text" id="new-student-name" required placeholder="Student Name" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="new-student-grade" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Overall Grade (e.g., A, B+, C)</label>
+                                    <input type="text" id="new-student-grade" required placeholder="A-" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="new-student-attendance" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Attendance (%)</label>
+                                    <input type="number" id="new-student-attendance" required min="0" max="100" placeholder="90" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="new-student-gpa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">GPA (e.g., 3.5)</label>
+                                    <input type="number" step="0.1" id="new-student-gpa" required min="0.0" max="4.0" placeholder="3.5" class="mt-1 block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+
+                                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg">Add Student</button>
+                                <button type="button" id="close-modal-btn" class="w-full mt-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 rounded-lg">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+                 `;
+            }
+            
+            // Student Dashboard View (The original dashboard content)
+            function getStudentDashboardHTML() {
+                return `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center"><div class="bg-green-500/20 text-green-500 p-4 rounded-full"><i class="fas fa-graduation-cap text-2xl"></i></div><div class="ml-4"><p class="text-gray-500">Overall Grade</p><p class="text-3xl font-bold">${currentStudent.grade}</p></div></div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center"><div class="bg-blue-500/20 text-blue-500 p-4 rounded-full"><i class="fas fa-calendar-check text-2xl"></i></div><div class="ml-4"><p class="text-gray-500">Attendance</p><p class="text-3xl font-bold">${currentStudent.attendance}</p></div></div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center"><div class="bg-yellow-500/20 text-yellow-500 p-4 rounded-full"><i class="fas fa-star text-2xl"></i></div><div class="ml-4"><p class="text-gray-500">GPA</p><p class="text-3xl font-bold">${currentStudent.gpa}</p></div></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                            <h2 class="text-xl font-semibold mb-4">Subject Grades Overview</h2>
+                            <div class="space-y-4">
+                                <div><div class="flex justify-between mb-1"><span>Mathematics</span><span>A (92%)</span></div><div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-blue-600 h-2.5 rounded-full" style="width: 92%"></div></div></div>
+                                <div><div class="flex justify-between mb-1"><span>Science</span><span>B+ (88%)</span></div><div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-green-500 h-2.5 rounded-full" style="width: 88%"></div></div></div>
+                                <div><div class="flex justify-between mb-1"><span>History</span><span>A- (90%)</span></div><div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-red-500 h-2.5 rounded-full" style="width: 90%"></div></div></div>
+                                <div><div class="flex justify-between mb-1"><span>English</span><span>B (84%)</span></div><div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-yellow-400 h-2.5 rounded-full" style="width: 84%"></div></div></div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg"><h2 class="text-xl font-semibold mb-4"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i>Recommendations</h2><ul class="list-disc list-inside space-y-2 text-gray-500 dark:text-gray-400"><li>Focus on algebraic concepts to improve your Mathematics score.</li><li>Participate in more class discussions for English to boost your grade.</li></ul></div>
+                    </div>
+                `;
+            }
+            
+            // Courses View
+            function getStudentCoursesHTML() {
+                return `
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-6">Your Active Enrollment</h2>
+                        <div id="courses-list-content" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            </div>
+                    </div>
+                `;
+            }
+
+            // Profile View
+            function getStudentProfileHTML(student) {
+                return `
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg max-w-2xl mx-auto">
+                        <div class="text-center mb-6">
+                            <i class="fas fa-user-circle text-6xl text-blue-500 mb-3"></i>
+                            <h2 class="text-3xl font-bold">${student.name}</h2>
+                            <p class="text-lg text-gray-500 dark:text-gray-400">Student ID: ${student.id}</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="font-medium text-gray-500 dark:text-gray-400">Email:</span>
+                                <span class="font-semibold">${student.email || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="font-medium text-gray-500 dark:text-gray-400">Grade Level:</span>
+                                <span class="font-semibold">${student.gradeLevel || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="font-medium text-gray-500 dark:text-gray-400">Major/Focus:</span>
+                                <span class="font-semibold">${student.major || 'General'}</span>
+                            </div>
+                            <div class="flex justify-between border-b pb-2">
+                                <span class="font-medium text-gray-500 dark:text-gray-400">Overall GPA:</span>
+                                <span class="font-semibold text-green-500">${student.gpa}</span>
+                            </div>
+                            <div class="pt-4 text-center">
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-150">Edit Profile</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- Modal and Form Handlers (Admin) ---
+
+            function toggleAddStudentModal() {
+                 const addStudentModal = document.getElementById('addStudentModal');
+                 if (addStudentModal.classList.contains('hidden')) {
+                     addStudentModal.classList.replace('hidden', 'flex');
+                 } else {
+                     addStudentModal.classList.replace('flex', 'hidden');
+                 }
+            }
+
+            function handleAddStudent(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('new-student-name').value;
+                const grade = document.getElementById('new-student-grade').value;
+                const attendance = document.getElementById('new-student-attendance').value + '%';
+                const gpa = document.getElementById('new-student-gpa').value;
+
+                const newStudent = {
+                    id: generateStudentId(),
+                    name: name,
+                    grade: grade,
+                    attendance: attendance,
+                    gpa: gpa,
+                    email: '', major: '', gradeLevel: '' // Add placeholder profile data
+                };
+
+                mockStudentData.push(newStudent);
+
+                renderStudentTable('student-table-body');
+                toggleAddStudentModal();
+                
+                document.getElementById('add-student-form').reset();
+                alert(`Student ${name} (${newStudent.id}) added successfully!`);
+            }
+
+
+            // --- Auth and Routing Logic ---
+
+            showRegisterBtn.addEventListener('click', () => {
+                loginContainer.classList.add('hidden');
+                registerContainer.classList.remove('hidden');
+            });
+
+            showLoginBtn.addEventListener('click', () => {
+                registerContainer.classList.add('hidden');
+                loginContainer.classList.remove('hidden');
+            });
+
+            // Handle Login
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const role = document.getElementById('login-role').value;
+                
+                authSection.classList.add('hidden');
+                appContainer.classList.remove('items-center', 'justify-center', 'bg-cover', 'bg-center', 'bg-fixed');
+                appContainer.style.backgroundImage = 'none';
+
+                mainContent.classList.remove('hidden');
+                mainContent.classList.add('fade-in');
+
+                if (role === 'admin') {
+                    loadAdminDashboard();
+                } else {
+                    loadStudentDashboard();
+                }
+            });
+
+            // Handle Register
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert("Registration successful! Please log in.");
+                registerContainer.classList.add('hidden');
+                loginContainer.classList.remove('hidden');
+            });
+            
+            // --- DASHBOARD LOADERS ---
+
+            function loadAdminDashboard() {
+                studentDashboard.classList.add('hidden');
+                adminDashboard.classList.remove('hidden');
+                
+                // Base Admin Dashboard HTML structure
+                adminDashboard.innerHTML = `
+                <div class="flex h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+                    <aside class="w-64 flex-shrink-0 bg-white dark:bg-gray-800 shadow-lg flex flex-col">
+                        <div class="h-20 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
+                            <i class="fas fa-user-shield text-3xl text-blue-500"></i>
+                            <span class="ml-3 text-xl font-bold">Admin Portal</span>
+                        </div>
+                        <nav id="admin-sidebar" class="flex-1 px-4 py-6 space-y-2">
+                            <a href="#" id="nav-dashboard" data-view="dashboard" class="sidebar-link flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 rounded-lg font-semibold transition duration-150 hover:bg-gray-200 dark:hover:bg-gray-700"><i class="fas fa-tachometer-alt w-6 text-center"></i><span class="ml-4">Dashboard</span></a>
+                            <a href="#" id="nav-students" data-view="students" class="sidebar-link flex items-center px-4 py-3 text-gray-600 dark:text-gray-400 rounded-lg transition duration-150 hover:bg-gray-200 dark:hover:bg-gray-700"><i class="fas fa-users w-6 text-center"></i><span class="ml-4">Students</span></a>
+                        </nav>
+                    </aside>
+
+                    <div class="flex-1 flex flex-col overflow-hidden">
+                        <header class="h-20 flex items-center justify-between px-8 bg-white dark:bg-gray-800 shadow-md">
+                            <h1 id="admin-header-title" class="text-2xl font-semibold">Admin Dashboard</h1>
+                             <div class="flex items-center space-x-4">
+                                <button id="admin-logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg flex items-center"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+                            </div>
+                        </header>
+
+                        <main id="admin-dashboard-content" class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-8">
+                            </main>
+                    </div>
+                </div>
+                `;
+
+                // Initial view setup
+                displayAdminView('dashboard');
+
+                // Sidebar Navigation Logic (Event Delegation)
+                document.getElementById('admin-sidebar').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const link = e.target.closest('.sidebar-link');
+                    if (link) {
+                        const view = link.getAttribute('data-view');
+                        if (view) {
+                            displayAdminView(view);
+                        }
+                    }
+                });
+
+                document.getElementById('admin-logout-btn').addEventListener('click', logout);
+            }
+
+            function loadStudentDashboard() {
+                adminDashboard.classList.add('hidden');
+                studentDashboard.classList.remove('hidden');
+                
+                // Base Student Dashboard HTML structure
+                studentDashboard.innerHTML = `
+                <div class="flex h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+                    <aside class="w-64 flex-shrink-0 bg-white dark:bg-gray-800 shadow-lg flex flex-col">
+                        <div class="h-20 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
+                            <i class="fas fa-user-graduate text-3xl text-blue-500"></i>
+                            <span class="ml-3 text-xl font-bold">Student Portal</span>
+                        </div>
+                        <nav id="student-sidebar" class="flex-1 px-4 py-6 space-y-2">
+                            <a href="#" id="nav-dashboard-student" data-view="dashboard" class="sidebar-link-student flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 rounded-lg font-semibold transition duration-150 hover:bg-gray-200 dark:hover:bg-gray-700"><i class="fas fa-tachometer-alt w-6 text-center"></i><span class="ml-4">Dashboard</span></a>
+                            <a href="#" id="nav-courses-student" data-view="courses" class="sidebar-link-student flex items-center px-4 py-3 text-gray-600 dark:text-gray-400 rounded-lg transition duration-150 hover:bg-gray-200 dark:hover:bg-gray-700"><i class="fas fa-book w-6 text-center"></i><span class="ml-4">Courses</span></a>
+                            <a href="#" id="nav-profile-student" data-view="profile" class="sidebar-link-student flex items-center px-4 py-3 text-gray-600 dark:text-gray-400 rounded-lg transition duration-150 hover:bg-gray-200 dark:hover:bg-gray-700"><i class="fas fa-user-circle w-6 text-center"></i><span class="ml-4">Profile</span></a>
+                        </nav>
+                    </aside>
+
+                    <div class="flex-1 flex flex-col overflow-hidden">
+                        <header class="h-20 flex items-center justify-between px-8 bg-white dark:bg-gray-800 shadow-md">
+                            <h1 id="student-header-title" class="text-2xl font-semibold">Welcome, ${currentStudent.name}!</h1>
+                            <div class="flex items-center space-x-6">
+                                <button id="student-logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg flex items-center"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+                            </div>
+                        </header>
+
+                        <main id="student-dashboard-content" class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-8">
+                            </main>
+                    </div>
+                </div>
+                `;
+
+                // Initial view setup
+                displayStudentView('dashboard');
+
+                // Sidebar Navigation Logic (Event Delegation)
+                document.getElementById('student-sidebar').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const link = e.target.closest('.sidebar-link-student');
+                    if (link) {
+                        const view = link.getAttribute('data-view');
+                        if (view) {
+                            displayStudentView(view);
+                        }
+                    }
+                });
+
+                document.getElementById('student-logout-btn').addEventListener('click', logout);
+            }
+        });
+    </script>
+</body>
+</html>
